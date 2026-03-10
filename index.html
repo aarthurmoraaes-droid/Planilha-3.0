@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Planilha Elétrica NBR5410</title>
+
+<style>
+
+body{
+font-family: Arial;
+background:#000;
+color:#fff;
+margin:20px;
+}
+
+h1{
+color:#00ff88;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-bottom:30px;
+}
+
+th,td{
+border:1px solid #444;
+padding:8px;
+text-align:center;
+}
+
+th{
+background:#111;
+color:#00ff88;
+}
+
+input{
+width:90%;
+padding:5px;
+background:#111;
+color:#fff;
+border:1px solid #00ff88;
+}
+
+button{
+background:#00ff88;
+border:none;
+padding:10px;
+margin:5px;
+cursor:pointer;
+font-weight:bold;
+}
+
+.section{
+margin-top:40px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>PLANILHA ELÉTRICA NBR5410</h1>
+
+<button onclick="gerarPDF()">Exportar PDF</button>
+
+<!-- PLANILHA 1 -->
+<div class="section">
+
+<h2>1 - ÁREA DOS CÔMODOS</h2>
+
+<table id="tabela1">
+
+<tr>
+<th>Local</th>
+<th>m²</th>
+<th>Excluir</th>
+</tr>
+
+</table>
+
+<button onclick="addComodo()">Adicionar Cômodo</button>
+
+<h3>Área Total: <span id="areaTotal">0</span> m²</h3>
+
+</div>
+
+
+<!-- PLANILHA 2 -->
+<div class="section">
+
+<h2>2 - ILUMINAÇÃO E TOMADAS</h2>
+
+<table id="tabela2">
+
+<tr>
+<th>Local</th>
+<th>m²</th>
+<th>Lâmpadas</th>
+<th>TUG</th>
+<th>Carga Total (VA)</th>
+<th>Disjuntor</th>
+</tr>
+
+</table>
+
+<button onclick="addLocal2()">Adicionar Local</button>
+
+</div>
+
+
+<!-- PLANILHA 3 -->
+
+<div class="section">
+
+<h2>3 - EQUIPAMENTOS ESPECÍFICOS</h2>
+
+<table id="tabela3">
+
+<tr>
+<th>Equipamento</th>
+<th>Potência (W)</th>
+<th>Bitola Cabo</th>
+<th>Disjuntor</th>
+<th>Excluir</th>
+</tr>
+
+</table>
+
+<button onclick="addEquip()">Adicionar Equipamento</button>
+
+</div>
+
+
+<!-- PLANILHA 4 -->
+
+<div class="section">
+
+<h2>4 - TABELA DE PREÇOS</h2>
+
+<table>
+
+<tr>
+<th>Item</th>
+<th>Preço</th>
+</tr>
+
+<tr>
+<td>Ponto de Iluminação</td>
+<td>R$ 20</td>
+</tr>
+
+<tr>
+<td>Tomada TUG</td>
+<td>R$ 30</td>
+</tr>
+
+<tr>
+<td>Tomada TUE</td>
+<td>R$ 50</td>
+</tr>
+
+<tr>
+<td>Instalação de Disjuntor</td>
+<td>R$ 40</td>
+</tr>
+
+<tr>
+<td>Passagem de Cabo</td>
+<td>R$ 8 / metro</td>
+</tr>
+
+<tr>
+<td>Quadro de Distribuição</td>
+<td>R$ 250</td>
+</tr>
+
+<tr>
+<td>Projeto Elétrico</td>
+<td>R$ 6 / m²</td>
+</tr>
+
+</table>
+
+</div>
+
+<script>
+
+function addComodo(){
+
+let tabela=document.getElementById("tabela1");
+
+let row=tabela.insertRow();
+
+row.innerHTML=
+
+`<td><input></td>
+<td><input type="number" oninput="calcArea()"></td>
+<td><button onclick="this.parentElement.parentElement.remove();calcArea()">X</button></td>`
+
+}
+
+function calcArea(){
+
+let inputs=document.querySelectorAll("#tabela1 input[type=number]");
+
+let total=0;
+
+inputs.forEach(i=>{
+
+total+=Number(i.value)
+
+})
+
+document.getElementById("areaTotal").innerText=total
+
+}
+
+function addLocal2(){
+
+let tabela=document.getElementById("tabela2");
+
+let row=tabela.insertRow();
+
+row.innerHTML=
+
+`<td><input></td>
+<td><input type="number" oninput="calcLocal(this)"></td>
+<td class="lamp"></td>
+<td class="tug"></td>
+<td class="carga"></td>
+<td class="disj"></td>`
+
+}
+
+function calcLocal(el){
+
+let m2=Number(el.value)
+
+let row=el.parentElement.parentElement
+
+let lamp=Math.ceil(m2/6)
+
+let tug=Math.ceil(m2/5)
+
+let carga=(lamp*100)+(tug*100)
+
+let disj=10
+
+if(carga>1000) disj=16
+if(carga>2000) disj=20
+
+row.querySelector(".lamp").innerText=lamp
+row.querySelector(".tug").innerText=tug
+row.querySelector(".carga").innerText=carga
+row.querySelector(".disj").innerText=disj+"A"
+
+}
+
+function addEquip(){
+
+let tabela=document.getElementById("tabela3")
+
+let row=tabela.insertRow()
+
+row.innerHTML=
+
+`<td><input></td>
+<td><input type="number" oninput="calcEquip(this)"></td>
+<td class="cabo"></td>
+<td class="disj"></td>
+<td><button onclick="this.parentElement.parentElement.remove()">X</button></td>`
+
+}
+
+function calcEquip(el){
+
+let pot=Number(el.value)
+
+let row=el.parentElement.parentElement
+
+let cabo="1.5 mm²"
+let disj="10A"
+
+if(pot>1500){cabo="2.5 mm²";disj="16A"}
+if(pot>3000){cabo="4 mm²";disj="20A"}
+if(pot>5000){cabo="6 mm²";disj="32A"}
+
+row.querySelector(".cabo").innerText=cabo
+row.querySelector(".disj").innerText=disj
+
+}
+
+function gerarPDF(){
+
+window.print()
+
+}
+
+</script>
+
+</body>
+</html>
